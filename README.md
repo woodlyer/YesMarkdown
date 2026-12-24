@@ -36,6 +36,10 @@ Requires Visual Studio 2022 (MSBuild + .NET Framework 4.7.2 targeting pack).
 .\makerelease.ps1
 ```
 
+## Acknowledgements
+
+YesMarkdown is derived from and builds upon [NppMarkdownPanel](https://github.com/mohzy83/NppMarkdownPanel) by Moritz Hasse (MIT License), with extensive enhancements including offline KaTeX math and Mermaid diagrams, full local/inline image rendering, native `.docx` Word export (OMML equations & formula-as-image mode), improved clipboard copy UX, and out-of-the-box support for unsaved/extensionless files.
+
 ## License
 
 MIT License — see [License.txt](License.txt).

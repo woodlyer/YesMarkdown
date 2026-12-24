@@ -10,7 +10,7 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("")]
 [assembly: AssemblyProduct("YesMarkdown")]
-[assembly: AssemblyCopyright("Copyright © 2026 YesMarkdown Contributors (MIT License)")]
+[assembly: AssemblyCopyright("Copyright © 2026 YesMarkdown Contributors (Based on NppMarkdownPanel by Moritz Hasse, MIT License)")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 
