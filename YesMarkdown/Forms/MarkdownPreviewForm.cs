@@ -21,15 +21,25 @@ namespace YesMarkdown.Forms
     {
         const string BROWSER_HEAD_ASSETS =
             @"<link rel=""stylesheet"" href=""https://yesmarkdown-assets.invalid/katex/katex.min.css"" />
+                    <link rel=""stylesheet"" href=""https://yesmarkdown-assets.invalid/highlight/HLJS_THEME_PLACEHOLDER"" />
                     <script src=""https://yesmarkdown-assets.invalid/katex/katex.min.js""></script>
                     <script src=""https://yesmarkdown-assets.invalid/katex/contrib/auto-render.min.js""></script>
-                    <script src=""https://yesmarkdown-assets.invalid/mermaid/mermaid.min.js""></script>";
+                    <script src=""https://yesmarkdown-assets.invalid/mermaid/mermaid.min.js""></script>
+                    <script src=""https://yesmarkdown-assets.invalid/highlight/highlight.min.js""></script>
+                    <script src=""https://yesmarkdown-assets.invalid/highlight/languages/powershell.min.js""></script>
+                    <script src=""https://yesmarkdown-assets.invalid/highlight/languages/dockerfile.min.js""></script>
+                    <script src=""https://yesmarkdown-assets.invalid/highlight/languages/protobuf.min.js""></script>
+                    <script src=""https://yesmarkdown-assets.invalid/highlight/languages/cmake.min.js""></script>
+                    <script src=""https://yesmarkdown-assets.invalid/highlight/languages/nginx.min.js""></script>
+                    <script src=""https://yesmarkdown-assets.invalid/highlight/languages/dos.min.js""></script>";
 
         const string EXPORT_HEAD_ASSETS =
             @"<link rel=""stylesheet"" href=""https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"" />
+                    <link rel=""stylesheet"" href=""https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.13.0/build/styles/HLJS_THEME_PLACEHOLDER"" />
                     <script src=""https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"" onerror=""this.remove();""></script>
                     <script src=""https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"" onerror=""this.remove();""></script>
-                    <script src=""https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"" onerror=""this.remove();""></script>";
+                    <script src=""https://cdn.jsdelivr.net/npm/mermaid@13/dist/mermaid.min.js"" onerror=""this.remove();""></script>
+                    <script src=""https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.13.0/build/highlight.min.js"" onerror=""this.remove();""></script>";
 
         const string DEFAULT_HTML_BASE =
          @"<!DOCTYPE html>
@@ -234,6 +244,22 @@ OUTLINE_SCRIPT_PLACEHOLDER
         });
     }
 
+    function showToast(msg) {
+        var toast = document.getElementById('md-toast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'md-toast';
+            toast.className = 'md-toast';
+            document.body.appendChild(toast);
+        }
+        toast.textContent = msg;
+        toast.classList.add('visible');
+        clearTimeout(toast.__timer);
+        toast.__timer = setTimeout(function() {
+            toast.classList.remove('visible');
+        }, 1600);
+    }
+
     function flashCopied(btn) {
         if (!btn) return;
         var old = btn.textContent;
@@ -245,32 +271,95 @@ OUTLINE_SCRIPT_PLACEHOLDER
         }, 1500);
     }
 
-    function copyTextToClipboard(text, btn) {
+    function copyTextToClipboard(text, btn, toastMsg) {
         if (window.chrome && window.chrome.webview) {
             window.chrome.webview.postMessage('copyText;' + text);
             flashCopied(btn);
+            if (toastMsg) showToast(toastMsg);
         } else if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(function() { flashCopied(btn); }).catch(function() {});
+            navigator.clipboard.writeText(text).then(function() {
+                flashCopied(btn);
+                if (toastMsg) showToast(toastMsg);
+            }).catch(function() {});
         }
     }
 
-    function copyImageDataUrl(dataUrl, btn) {
+    function copyImageDataUrl(dataUrl, btn, toastMsg) {
         if (!dataUrl) return;
         if (window.chrome && window.chrome.webview) {
             window.chrome.webview.postMessage('copyImage;' + dataUrl);
             flashCopied(btn);
+            if (toastMsg) showToast(toastMsg);
         }
     }
 
+    function copyImgElement(img, btn) {
+        var src = img.getAttribute('src') || img.src || '';
+        if (/^data:image\/svg\+xml/i.test(src)) {
+            imgToPngDataUrl(img).then(function(dataUrl) {
+                copyImageDataUrl(dataUrl, btn, '图片已复制');
+            });
+        } else if (src && window.chrome && window.chrome.webview) {
+            window.chrome.webview.postMessage('copyImageSrc;' + src);
+            flashCopied(btn);
+            showToast('图片已复制');
+        }
+    }
+
+    function saveImgElement(img) {
+        var src = img.getAttribute('src') || img.src || '';
+        if (!src || !(window.chrome && window.chrome.webview)) return;
+        if (/^data:image\/svg\+xml/i.test(src)) {
+            imgToPngDataUrl(img).then(function(dataUrl) {
+                if (dataUrl) window.chrome.webview.postMessage('saveImageData;' + dataUrl);
+            });
+        } else if (/^data:/i.test(src)) {
+            window.chrome.webview.postMessage('saveImageData;' + src);
+        } else {
+            window.chrome.webview.postMessage('saveImageSrc;' + src);
+        }
+    }
+
+    function copyMermaidBlock(block, btn) {
+        var svg = block.querySelector('svg');
+        if (!svg) return;
+        svgToPngDataUrl(svg).then(function(dataUrl) {
+            copyImageDataUrl(dataUrl, btn, '流程图已复制为高清 PNG');
+        });
+    }
+
+    function saveMermaidBlock(block) {
+        var svg = block.querySelector('svg');
+        if (!svg || !(window.chrome && window.chrome.webview)) return;
+        svgToPngDataUrl(svg).then(function(dataUrl) {
+            if (dataUrl) window.chrome.webview.postMessage('saveImageData;' + dataUrl);
+        });
+    }
+
     function attachMediaCopyButtons(root) {
-        // Attach hover Copy button on regular <img> elements
+        // Attach hover Zoom + Copy buttons on regular <img> elements
         var imgs = root.querySelectorAll('img');
         imgs.forEach(function(img) {
+            if (img.closest('#md-lightbox')) return;
             if (img.parentElement && img.parentElement.classList.contains('md-media-wrap')) return;
             var wrap = document.createElement('span');
             wrap.className = 'md-media-wrap';
             img.parentNode.insertBefore(wrap, img);
             wrap.appendChild(img);
+
+            var actions = document.createElement('span');
+            actions.className = 'md-media-actions';
+
+            var zoomBtn = document.createElement('button');
+            zoomBtn.type = 'button';
+            zoomBtn.className = 'md-copy-btn';
+            zoomBtn.textContent = '放大';
+            zoomBtn.title = 'Zoom image (also double-click or right-click)';
+            zoomBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                openLightboxForImg(img);
+            });
 
             var btn = document.createElement('button');
             btn.type = 'button';
@@ -280,17 +369,11 @@ OUTLINE_SCRIPT_PLACEHOLDER
             btn.addEventListener('click', function(e) {
                 e.preventDefault();
                 e.stopPropagation();
-                var src = img.getAttribute('src') || img.src || '';
-                if (/^data:image\/svg\+xml/i.test(src)) {
-                    imgToPngDataUrl(img).then(function(dataUrl) {
-                        copyImageDataUrl(dataUrl, btn);
-                    });
-                } else if (src && window.chrome && window.chrome.webview) {
-                    window.chrome.webview.postMessage('copyImageSrc;' + src);
-                    flashCopied(btn);
-                }
+                copyImgElement(img, btn);
             });
-            wrap.appendChild(btn);
+            actions.appendChild(zoomBtn);
+            actions.appendChild(btn);
+            wrap.appendChild(actions);
         });
     }
 
@@ -301,22 +384,33 @@ OUTLINE_SCRIPT_PLACEHOLDER
         block.parentNode.insertBefore(wrap, block);
         wrap.appendChild(block);
 
+        var actions = document.createElement('div');
+        actions.className = 'md-media-actions';
+
+        var zoomBtn = document.createElement('button');
+        zoomBtn.type = 'button';
+        zoomBtn.className = 'md-copy-btn';
+        zoomBtn.textContent = '放大';
+        zoomBtn.title = 'Zoom diagram (also double-click or right-click)';
+        zoomBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            openLightboxForMermaid(block);
+        });
+
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'md-copy-btn';
         btn.textContent = 'Copy Image';
-        btn.title = 'Copy diagram as PNG image';
+        btn.title = 'Copy diagram as PNG image (right-click for more options)';
         btn.addEventListener('click', function(e) {
             e.preventDefault();
             e.stopPropagation();
-            var svg = block.querySelector('svg');
-            if (svg) {
-                svgToPngDataUrl(svg).then(function(dataUrl) {
-                    copyImageDataUrl(dataUrl, btn);
-                });
-            }
+            copyMermaidBlock(block, btn);
         });
-        wrap.appendChild(btn);
+        actions.appendChild(zoomBtn);
+        actions.appendChild(btn);
+        wrap.appendChild(actions);
     }
 
     function renderMermaid(root) {
@@ -332,8 +426,9 @@ OUTLINE_SCRIPT_PLACEHOLDER
             var blocks = root.querySelectorAll('.mermaid');
             blocks.forEach(function(block) {
                 if (block.getAttribute('data-processed') === 'true') return;
-                var code = block.textContent || '';
+                var code = block.getAttribute('data-mermaid-src') || block.textContent || '';
                 if (!code.trim()) return;
+                block.setAttribute('data-mermaid-src', code);
                 var id = 'npp-mermaid-' + (++mermaidIdCounter);
                 try {
                     var res = mermaid.render(id, code);
@@ -388,6 +483,19 @@ OUTLINE_SCRIPT_PLACEHOLDER
         }
     }
 
+    function highlightCodeBlocks(root) {
+        if (typeof hljs === 'undefined') return;
+        var codes = root.querySelectorAll('pre > code');
+        codes.forEach(function(code) {
+            if (code.getAttribute('data-highlighted') === 'yes') return;
+            var pre = code.parentElement;
+            if (pre && (pre.classList.contains('mermaid') || pre.classList.contains('math'))) return;
+            try {
+                hljs.highlightElement(code);
+            } catch (e) {}
+        });
+    }
+
     function attachCodeCopyButtons(root) {
         var blocks = root.querySelectorAll('pre, div.editor-colors');
         blocks.forEach(function(block) {
@@ -400,6 +508,17 @@ OUTLINE_SCRIPT_PLACEHOLDER
             block.parentNode.insertBefore(wrap, block);
             wrap.appendChild(block);
 
+            var toolbar = document.createElement('div');
+            toolbar.className = 'md-code-toolbar';
+
+            var lang = detectCodeLanguage(block);
+            if (lang) {
+                var badge = document.createElement('span');
+                badge.className = 'md-code-lang';
+                badge.textContent = lang;
+                toolbar.appendChild(badge);
+            }
+
             var btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'md-copy-btn';
@@ -410,7 +529,242 @@ OUTLINE_SCRIPT_PLACEHOLDER
                 e.stopPropagation();
                 copyCodeBlock(block, btn);
             });
-            wrap.appendChild(btn);
+            toolbar.appendChild(btn);
+            wrap.appendChild(toolbar);
+        });
+    }
+
+    function getContextMenu() {
+        var menu = document.getElementById('md-ctx-menu');
+        if (!menu) {
+            menu = document.createElement('div');
+            menu.id = 'md-ctx-menu';
+            menu.className = 'md-ctx-menu';
+            document.body.appendChild(menu);
+        }
+        return menu;
+    }
+
+    function hideContextMenu() {
+        var menu = document.getElementById('md-ctx-menu');
+        if (menu) menu.classList.remove('visible');
+    }
+
+    function showContextMenu(x, y, items) {
+        var menu = getContextMenu();
+        menu.innerHTML = '';
+        items.forEach(function(item) {
+            if (item === '-') {
+                var sep = document.createElement('div');
+                sep.className = 'md-ctx-sep';
+                menu.appendChild(sep);
+                return;
+            }
+            var row = document.createElement('div');
+            row.className = 'md-ctx-item';
+            row.textContent = item.label;
+            row.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                hideContextMenu();
+                if (item.action) item.action();
+            });
+            menu.appendChild(row);
+        });
+        menu.classList.add('visible');
+        var mw = menu.offsetWidth || 180;
+        var mh = menu.offsetHeight || 100;
+        var px = Math.min(x, Math.max(4, window.innerWidth - mw - 6));
+        var py = Math.min(y, Math.max(4, window.innerHeight - mh - 6));
+        menu.style.left = px + 'px';
+        menu.style.top = py + 'px';
+    }
+
+    var lightboxZoom = 1.0;
+    var lightboxCopyFn = null;
+    var lightboxSaveFn = null;
+
+    function getLightbox() {
+        var lb = document.getElementById('md-lightbox');
+        if (!lb) {
+            lb = document.createElement('div');
+            lb.id = 'md-lightbox';
+            lb.className = 'md-lightbox';
+            lb.innerHTML =
+                '<div class=""md-lightbox-stage"" id=""md-lb-stage""></div>' +
+                '<div class=""md-lightbox-bar"">' +
+                '<button type=""button"" class=""md-lightbox-btn"" id=""md-lb-out"">- 缩小</button>' +
+                '<button type=""button"" class=""md-lightbox-btn"" id=""md-lb-reset"">100%</button>' +
+                '<button type=""button"" class=""md-lightbox-btn"" id=""md-lb-in"">+ 放大</button>' +
+                '<button type=""button"" class=""md-lightbox-btn"" id=""md-lb-copy"">复制图片</button>' +
+                '<button type=""button"" class=""md-lightbox-btn"" id=""md-lb-save"">保存图片</button>' +
+                '<button type=""button"" class=""md-lightbox-btn"" id=""md-lb-close"">关闭 (Esc)</button>' +
+                '</div>';
+            document.body.appendChild(lb);
+
+            var applyZoom = function() {
+                var inner = lb.querySelector('#md-lb-stage > *');
+                if (inner) {
+                    var bw = parseFloat(inner.getAttribute('data-base-w')) || 400;
+                    var bh = parseFloat(inner.getAttribute('data-base-h')) || 300;
+                    var zw = Math.max(40, Math.round(bw * lightboxZoom));
+                    var zh = Math.max(30, Math.round(bh * lightboxZoom));
+                    inner.setAttribute('width', zw);
+                    inner.setAttribute('height', zh);
+                    inner.style.width = zw + 'px';
+                    inner.style.height = zh + 'px';
+                    inner.style.minWidth = zw + 'px';
+                    inner.style.minHeight = zh + 'px';
+                }
+                lb.querySelector('#md-lb-reset').textContent = Math.round(lightboxZoom * 100) + '%';
+            };
+            lb.__applyZoom = applyZoom;
+
+            lb.querySelector('#md-lb-in').addEventListener('click', function(e) { e.stopPropagation(); lightboxZoom = Math.min(4, lightboxZoom + 0.25); applyZoom(); });
+            lb.querySelector('#md-lb-out').addEventListener('click', function(e) { e.stopPropagation(); lightboxZoom = Math.max(0.25, lightboxZoom - 0.25); applyZoom(); });
+            lb.querySelector('#md-lb-reset').addEventListener('click', function(e) { e.stopPropagation(); lightboxZoom = 1.0; applyZoom(); });
+            lb.querySelector('#md-lb-copy').addEventListener('click', function(e) { e.stopPropagation(); if (lightboxCopyFn) lightboxCopyFn(); });
+            lb.querySelector('#md-lb-save').addEventListener('click', function(e) { e.stopPropagation(); if (lightboxSaveFn) lightboxSaveFn(); });
+            lb.querySelector('#md-lb-close').addEventListener('click', function(e) { e.stopPropagation(); lb.classList.remove('visible'); });
+            lb.addEventListener('click', function(e) { if (e.target === lb) lb.classList.remove('visible'); });
+            lb.addEventListener('wheel', function(e) {
+                if (!lb.classList.contains('visible')) return;
+                e.preventDefault();
+                lightboxZoom = Math.max(0.25, Math.min(4, lightboxZoom + (e.deltaY < 0 ? 0.15 : -0.15)));
+                applyZoom();
+            }, { passive: false });
+        }
+        return lb;
+    }
+
+    function openLightboxForMermaid(block) {
+        var svg = block.querySelector('svg');
+        if (!svg) return;
+        var vb = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/);
+        var rect = svg.getBoundingClientRect();
+        var bw = (vb.length === 4 && parseFloat(vb[2]) > 0) ? parseFloat(vb[2]) : Math.max(200, Math.ceil(rect.width || 400));
+        var bh = (vb.length === 4 && parseFloat(vb[3]) > 0) ? parseFloat(vb[3]) : Math.max(120, Math.ceil(rect.height || 300));
+        var clone = svg.cloneNode(true);
+        clone.setAttribute('data-base-w', bw);
+        clone.setAttribute('data-base-h', bh);
+        clone.style.removeProperty('max-width');
+        clone.style.removeProperty('max-height');
+        var lb = getLightbox();
+        var stage = lb.querySelector('#md-lb-stage');
+        stage.innerHTML = '';
+        stage.appendChild(clone);
+        var fitW = (window.innerWidth * 0.84) / bw;
+        var fitH = (window.innerHeight * 0.76) / bh;
+        lightboxZoom = Math.min(2.0, Math.max(0.5, Math.min(fitW, fitH)));
+        lightboxCopyFn = function() { copyMermaidBlock(block, null); };
+        lightboxSaveFn = function() { saveMermaidBlock(block); };
+        lb.__applyZoom();
+        lb.classList.add('visible');
+    }
+
+    function openLightboxForImg(img) {
+        var bw = img.naturalWidth || img.getBoundingClientRect().width || 400;
+        var bh = img.naturalHeight || img.getBoundingClientRect().height || 300;
+        var clone = img.cloneNode(false);
+        clone.setAttribute('data-base-w', bw);
+        clone.setAttribute('data-base-h', bh);
+        var lb = getLightbox();
+        var stage = lb.querySelector('#md-lb-stage');
+        stage.innerHTML = '';
+        stage.appendChild(clone);
+        var fitW = (window.innerWidth * 0.84) / bw;
+        var fitH = (window.innerHeight * 0.76) / bh;
+        lightboxZoom = Math.min(1.5, Math.max(0.25, Math.min(fitW, fitH)));
+        lightboxCopyFn = function() { copyImgElement(img, null); };
+        lightboxSaveFn = function() { saveImgElement(img); };
+        lb.__applyZoom();
+        lb.classList.add('visible');
+    }
+
+    function installInteractiveHandlers() {
+        if (window.__nppInteractiveInstalled) return;
+        window.__nppInteractiveInstalled = true;
+
+        document.addEventListener('click', function() {
+            hideContextMenu();
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                hideContextMenu();
+                var lb = document.getElementById('md-lightbox');
+                if (lb) lb.classList.remove('visible');
+            }
+        });
+
+        document.addEventListener('contextmenu', function(e) {
+            var sel = window.getSelection();
+            if (sel && !sel.isCollapsed && sel.toString().trim().length > 0) {
+                return; // Keep browser context menu when text is selected
+            }
+
+            var mermaidBlock = e.target.closest ? e.target.closest('.mermaid') : null;
+            if (mermaidBlock && mermaidBlock.querySelector('svg')) {
+                e.preventDefault();
+                e.stopPropagation();
+                var src = mermaidBlock.getAttribute('data-mermaid-src') || '';
+                var menuItems = [
+                    { label: '复制图片 (PNG)', action: function() { copyMermaidBlock(mermaidBlock, null); } },
+                    { label: '保存图片为 PNG...', action: function() { saveMermaidBlock(mermaidBlock); } },
+                    { label: '放大查看流程图', action: function() { openLightboxForMermaid(mermaidBlock); } }
+                ];
+                if (src) {
+                    menuItems.push('-');
+                    menuItems.push({ label: '复制 Mermaid 源码', action: function() { copyTextToClipboard(src, null, 'Mermaid 源码已复制'); } });
+                }
+                showContextMenu(e.clientX, e.clientY, menuItems);
+                return;
+            }
+
+            var imgEl = (e.target.tagName === 'IMG' && !e.target.closest('#md-lightbox')) ? e.target : null;
+            if (imgEl) {
+                e.preventDefault();
+                e.stopPropagation();
+                showContextMenu(e.clientX, e.clientY, [
+                    { label: '复制图片', action: function() { copyImgElement(imgEl, null); } },
+                    { label: '保存图片...', action: function() { saveImgElement(imgEl); } },
+                    { label: '放大查看图片', action: function() { openLightboxForImg(imgEl); } }
+                ]);
+                return;
+            }
+
+            var codeWrap = e.target.closest ? e.target.closest('.md-code-block-wrap') : null;
+            if (codeWrap) {
+                var pre = codeWrap.querySelector('pre, div.editor-colors');
+                if (pre) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    showContextMenu(e.clientX, e.clientY, [
+                        { label: '复制代码块', action: function() { copyCodeBlock(pre, null); showToast('代码块已复制'); } }
+                    ]);
+                }
+            }
+        }, true);
+
+        // Use double-click (plus hover '放大' button and right-click menu) to open lightbox,
+        // so single clicks to focus or dismiss menus never pop the image open unexpectedly.
+        document.addEventListener('dblclick', function(e) {
+            if (e.target.closest && (e.target.closest('.md-copy-btn') || e.target.closest('.md-ctx-menu') || e.target.closest('#md-lightbox'))) return;
+
+            var mermaidSvg = e.target.closest ? e.target.closest('.mermaid svg') : null;
+            if (mermaidSvg) {
+                var mermaidBlock = mermaidSvg.closest('.mermaid');
+                if (mermaidBlock) {
+                    e.preventDefault();
+                    openLightboxForMermaid(mermaidBlock);
+                    return;
+                }
+            }
+
+            if (e.target.tagName === 'IMG' && !e.target.closest('#md-lightbox')) {
+                e.preventDefault();
+                openLightboxForImg(e.target);
+            }
         });
     }
 
@@ -422,16 +776,22 @@ OUTLINE_SCRIPT_PLACEHOLDER
         var container = document.createElement('div');
         container.appendChild(range.cloneContents());
 
-        // Strip injected UI copy buttons from copied content
-        var uiBtns = container.querySelectorAll('.md-copy-btn, .md-math-actions');
+        // Strip injected UI chrome (outline sidebar, copy buttons, badges, overlays) from copied content
+        var uiBtns = container.querySelectorAll('.outline-sidebar, .outline-toggle, .md-copy-btn, .md-media-actions, .md-code-toolbar, .md-code-lang, .md-math-actions, .md-ctx-menu, .md-toast, .md-lightbox');
         uiBtns.forEach(function(b) { b.remove(); });
 
-        // Normalize highlighted code blocks into clean semantic pre/code so Zhihu/Word recognize them as code blocks
+        // Normalize highlighted code blocks (both legacy ColorCode and highlight.js) into clean semantic pre/code
         container.querySelectorAll('div.editor-colors').forEach(function(cb) {
             if (!cb.parentNode) return;
             var tmp = document.createElement('div');
             tmp.innerHTML = buildSemanticCodeHtml(cb);
             if (tmp.firstChild) cb.parentNode.replaceChild(tmp.firstChild, cb);
+        });
+        container.querySelectorAll('pre').forEach(function(preEl) {
+            if (!preEl.parentNode || !preEl.querySelector('code.hljs')) return;
+            var tmp = document.createElement('div');
+            tmp.innerHTML = buildSemanticCodeHtml(preEl);
+            if (tmp.firstChild) preEl.parentNode.replaceChild(tmp.firstChild, preEl);
         });
 
         // Replace KaTeX rendered DOM with clean MathML in HTML (so Word converts to native equations)
@@ -515,9 +875,28 @@ OUTLINE_SCRIPT_PLACEHOLDER
         return true;
     };
 
+    window.nppSelectAllContent = function() {
+        var root = getRoot();
+        var sel = window.getSelection();
+        if (!sel || !root) return false;
+        var range = document.createRange();
+        range.selectNodeContents(root);
+        sel.removeAllRanges();
+        sel.addRange(range);
+        return true;
+    };
+
     if (!window.__nppCopyListenerInstalled) {
         window.__nppCopyListenerInstalled = true;
         document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'a' || e.key === 'A')) {
+                var tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+                if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+                e.preventDefault();
+                e.stopPropagation();
+                window.nppSelectAllContent();
+                return;
+            }
             if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'c' || e.key === 'C')) {
                 var sel = window.getSelection();
                 if (sel && !sel.isCollapsed) {
@@ -584,13 +963,19 @@ OUTLINE_SCRIPT_PLACEHOLDER
     window.nppExportDocxSnapshot = function(formulasAsImages) {
         var root = getRoot();
         var clone = root.cloneNode(true);
-        clone.querySelectorAll('.md-copy-btn, .md-math-actions, script, style, nav').forEach(function(n) { n.remove(); });
+        clone.querySelectorAll('.md-copy-btn, .md-media-actions, .md-code-toolbar, .md-code-lang, .md-math-actions, .md-ctx-menu, .md-toast, .md-lightbox, script, style, nav').forEach(function(n) { n.remove(); });
 
         clone.querySelectorAll('div.editor-colors').forEach(function(cb) {
             if (!cb.parentNode) return;
             var tmp = document.createElement('div');
             tmp.innerHTML = buildSemanticCodeHtml(cb);
             if (tmp.firstChild) cb.parentNode.replaceChild(tmp.firstChild, cb);
+        });
+        clone.querySelectorAll('pre').forEach(function(preEl) {
+            if (!preEl.parentNode || !preEl.querySelector('code.hljs')) return;
+            var tmp = document.createElement('div');
+            tmp.innerHTML = buildSemanticCodeHtml(preEl);
+            if (tmp.firstChild) preEl.parentNode.replaceChild(tmp.firstChild, preEl);
         });
 
         var katexNodes = getTopLevelKatexNodes(clone);
@@ -666,8 +1051,10 @@ OUTLINE_SCRIPT_PLACEHOLDER
         var root = getRoot();
         renderMath(root);
         renderMermaid(root);
+        highlightCodeBlocks(root);
         attachCodeCopyButtons(root);
         attachMediaCopyButtons(root);
+        installInteractiveHandlers();
     };
 
     if (document.readyState === 'loading') {
@@ -888,7 +1275,112 @@ OUTLINE_SCRIPT_PLACEHOLDER
             webbrowserControl.CopyRichAction = CopyRichContentToClipboard;
             webbrowserControl.CopyImageBase64Action = CopyImageDataUrlToClipboard;
             webbrowserControl.CopyImageSourceAction = CopyImageSourceToClipboard;
+            webbrowserControl.SaveImageAction = SaveImageToFile;
             webbrowserControl.ExportDocxXmlAction = OnDocxXmlReceived;
+        }
+
+        private void SaveImageToFile(string src, bool isDataUrl)
+        {
+            if (string.IsNullOrEmpty(src)) return;
+
+            byte[] imageBytes = null;
+            string defaultName = "diagram.png";
+            string defaultExt = ".png";
+
+            try
+            {
+                if (isDataUrl || src.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
+                {
+                    var commaIdx = src.IndexOf(',');
+                    var base64 = commaIdx >= 0 ? src.Substring(commaIdx + 1) : src;
+                    imageBytes = Convert.FromBase64String(base64);
+                }
+                else
+                {
+                    if (src.StartsWith("file:///", StringComparison.OrdinalIgnoreCase))
+                    {
+                        src = Uri.UnescapeDataString(src.Substring("file:///".Length)).Replace('/', '\\');
+                    }
+
+                    if (File.Exists(src))
+                    {
+                        imageBytes = File.ReadAllBytes(src);
+                        defaultName = Path.GetFileName(src);
+                        var ext = Path.GetExtension(src);
+                        if (!string.IsNullOrEmpty(ext)) defaultExt = ext.ToLowerInvariant();
+                    }
+                    else if (src.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                             src.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var remoteUrl = src;
+                        try
+                        {
+                            var uriName = Path.GetFileName(new Uri(remoteUrl).LocalPath);
+                            if (!string.IsNullOrWhiteSpace(uriName))
+                            {
+                                defaultName = uriName;
+                                var ext = Path.GetExtension(uriName);
+                                if (!string.IsNullOrEmpty(ext)) defaultExt = ext.ToLowerInvariant();
+                            }
+                        }
+                        catch { }
+
+                        using (var sfd = new SaveFileDialog())
+                        {
+                            sfd.Filter = "PNG Image (*.png)|*.png|JPEG Image (*.jpg;*.jpeg)|*.jpg;*.jpeg|All files (*.*)|*.*";
+                            if (defaultExt == ".jpg" || defaultExt == ".jpeg") sfd.FilterIndex = 2;
+                            sfd.RestoreDirectory = true;
+                            sfd.InitialDirectory = GetSafeInitialDirectory();
+                            sfd.FileName = defaultName;
+                            if (sfd.ShowDialog() == DialogResult.OK)
+                            {
+                                var targetPath = sfd.FileName;
+                                Task.Run(() =>
+                                {
+                                    try
+                                    {
+                                        ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+                                        using (var wc = new WebClient())
+                                        {
+                                            wc.Headers.Add("User-Agent", "Mozilla/5.0");
+                                            var data = wc.DownloadData(remoteUrl);
+                                            File.WriteAllBytes(targetPath, data);
+                                        }
+                                    }
+                                    catch (Exception ex)
+                                    {
+                                        if (!this.IsDisposed)
+                                        {
+                                            this.BeginInvoke(new Action(() =>
+                                                MessageBox.Show("Failed to save image:\r\n" + ex.Message, "Save Image Error", MessageBoxButtons.OK, MessageBoxIcon.Error)));
+                                        }
+                                    }
+                                });
+                            }
+                        }
+                        return;
+                    }
+                }
+
+                if (imageBytes == null || imageBytes.Length == 0) return;
+
+                using (var sfd = new SaveFileDialog())
+                {
+                    sfd.Filter = "PNG Image (*.png)|*.png|JPEG Image (*.jpg;*.jpeg)|*.jpg;*.jpeg|All files (*.*)|*.*";
+                    if (defaultExt == ".jpg" || defaultExt == ".jpeg") sfd.FilterIndex = 2;
+                    sfd.RestoreDirectory = true;
+                    sfd.InitialDirectory = GetSafeInitialDirectory();
+                    sfd.FileName = defaultName;
+                    if (sfd.ShowDialog() == DialogResult.OK)
+                    {
+                        File.WriteAllBytes(sfd.FileName, imageBytes);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Failed to save image:\r\n" + ex.Message, "Save Image Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void OnDocxXmlReceived(string xhtml)
@@ -1035,13 +1527,20 @@ OUTLINE_SCRIPT_PLACEHOLDER
                 webbrowserControl.CopySelection();
                 return true;
             }
+            if (keyData == (Keys.Control | Keys.A) && webbrowserControl != null)
+            {
+                webbrowserControl.SelectAllContent();
+                return true;
+            }
             return base.ProcessCmdKey(ref msg, keyData);
         }
 
         private string AssembleHtmlDocument(string template, string title, string css, string bodyStyle, string bodyHtml, bool isBrowserPreview, bool isDarkMode)
         {
             var html = string.Format(template, WebUtility.HtmlEncode(title ?? "Untitled"), css, bodyStyle, bodyHtml);
-            html = html.Replace("HEAD_ASSETS_PLACEHOLDER", isBrowserPreview ? BROWSER_HEAD_ASSETS : EXPORT_HEAD_ASSETS);
+            var headAssets = (isBrowserPreview ? BROWSER_HEAD_ASSETS : EXPORT_HEAD_ASSETS)
+                .Replace("HLJS_THEME_PLACEHOLDER", isDarkMode ? "github-dark.min.css" : "github.min.css");
+            html = html.Replace("HEAD_ASSETS_PLACEHOLDER", headAssets);
             html = html.Replace("DARK_MODE_PLACEHOLDER", isDarkMode ? "true" : "false");
             html = html.Replace("ENHANCEMENT_SCRIPT_PLACEHOLDER", ENHANCEMENT_SCRIPT);
             if (settings.ShowOutline)

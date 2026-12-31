@@ -222,9 +222,14 @@ namespace YesMarkdown.Webbrowser
         public Action<string, string> CopyRichAction { get; set; }
         public Action<string> CopyImageBase64Action { get; set; }
         public Action<string> CopyImageSourceAction { get; set; }
+        public Action<string, bool> SaveImageAction { get; set; }
         public Action<string> ExportDocxXmlAction { get; set; }
 
         public void CopySelection()
+        {
+        }
+
+        public void SelectAllContent()
         {
         }
 

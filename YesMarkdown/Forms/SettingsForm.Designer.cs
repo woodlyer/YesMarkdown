@@ -75,36 +75,37 @@ namespace YesMarkdown.Forms
             this.panel1.BackColor = System.Drawing.Color.White;
             this.panel1.Controls.Add(this.label1);
             this.panel1.Controls.Add(this.pictureBox1);
-            this.panel1.Location = new System.Drawing.Point(2, 1);
+            this.panel1.Location = new System.Drawing.Point(0, 0);
             this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(693, 61);
+            this.panel1.Size = new System.Drawing.Size(760, 62);
             this.panel1.TabIndex = 0;
             // 
             // label1
             // 
             this.label1.AutoSize = true;
-            this.label1.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label1.Location = new System.Drawing.Point(40, 19);
+            this.label1.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label1.Location = new System.Drawing.Point(56, 17);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(187, 20);
+            this.label1.Size = new System.Drawing.Size(260, 30);
             this.label1.TabIndex = 1;
-            this.label1.Text = "Markdown Panel Settings";
+            this.label1.Text = "YesMarkdown Settings";
             // 
             // pictureBox1
             // 
-            this.pictureBox1.Image = global::YesMarkdown.Properties.Resources.markdown_16x16_solid;
-            this.pictureBox1.Location = new System.Drawing.Point(10, 19);
+            this.pictureBox1.Image = global::YesMarkdown.Properties.Resources.markdown_16x16_solid_dark;
+            this.pictureBox1.Location = new System.Drawing.Point(14, 15);
             this.pictureBox1.Name = "pictureBox1";
-            this.pictureBox1.Size = new System.Drawing.Size(24, 20);
+            this.pictureBox1.Size = new System.Drawing.Size(32, 32);
+            this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.pictureBox1.TabIndex = 0;
             this.pictureBox1.TabStop = false;
             // 
             // btnSave
             // 
             this.btnSave.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnSave.Location = new System.Drawing.Point(468, 583);
+            this.btnSave.Location = new System.Drawing.Point(518, 616);
             this.btnSave.Name = "btnSave";
-            this.btnSave.Size = new System.Drawing.Size(105, 36);
+            this.btnSave.Size = new System.Drawing.Size(110, 38);
             this.btnSave.TabIndex = 20;
             this.btnSave.Text = "Save";
             this.btnSave.UseVisualStyleBackColor = true;
@@ -114,9 +115,9 @@ namespace YesMarkdown.Forms
             // 
             this.btnCancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.btnCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            this.btnCancel.Location = new System.Drawing.Point(579, 583);
+            this.btnCancel.Location = new System.Drawing.Point(636, 616);
             this.btnCancel.Name = "btnCancel";
-            this.btnCancel.Size = new System.Drawing.Size(105, 36);
+            this.btnCancel.Size = new System.Drawing.Size(110, 38);
             this.btnCancel.TabIndex = 21;
             this.btnCancel.Text = "Cancel";
             this.btnCancel.UseVisualStyleBackColor = true;
@@ -125,9 +126,9 @@ namespace YesMarkdown.Forms
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(12, 122);
+            this.label2.Location = new System.Drawing.Point(16, 132);
             this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(56, 17);
+            this.label2.Size = new System.Drawing.Size(72, 23);
             this.label2.TabIndex = 3;
             this.label2.Text = "CSS File:";
             // 
@@ -135,18 +136,18 @@ namespace YesMarkdown.Forms
             // 
             this.tbCssFile.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.tbCssFile.Location = new System.Drawing.Point(170, 119);
+            this.tbCssFile.Location = new System.Drawing.Point(216, 128);
             this.tbCssFile.Name = "tbCssFile";
-            this.tbCssFile.Size = new System.Drawing.Size(386, 25);
+            this.tbCssFile.Size = new System.Drawing.Size(392, 30);
             this.tbCssFile.TabIndex = 2;
             this.tbCssFile.TextChanged += new System.EventHandler(this.tbCssFile_TextChanged);
             // 
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(12, 217);
+            this.label3.Location = new System.Drawing.Point(16, 232);
             this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(78, 17);
+            this.label3.Size = new System.Drawing.Size(102, 23);
             this.label3.TabIndex = 5;
             this.label3.Text = "Zoom Level:";
             // 
@@ -155,11 +156,11 @@ namespace YesMarkdown.Forms
             this.trackBar1.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.trackBar1.LargeChange = 1;
-            this.trackBar1.Location = new System.Drawing.Point(164, 217);
+            this.trackBar1.Location = new System.Drawing.Point(210, 226);
             this.trackBar1.Maximum = 800;
             this.trackBar1.Minimum = 80;
             this.trackBar1.Name = "trackBar1";
-            this.trackBar1.Size = new System.Drawing.Size(474, 56);
+            this.trackBar1.Size = new System.Drawing.Size(470, 56);
             this.trackBar1.TabIndex = 8;
             this.trackBar1.TickFrequency = 5;
             this.trackBar1.TickStyle = System.Windows.Forms.TickStyle.Both;
@@ -170,18 +171,18 @@ namespace YesMarkdown.Forms
             // 
             this.lblZoomValue.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.lblZoomValue.AutoSize = true;
-            this.lblZoomValue.Location = new System.Drawing.Point(644, 232);
+            this.lblZoomValue.Location = new System.Drawing.Point(686, 234);
             this.lblZoomValue.Name = "lblZoomValue";
-            this.lblZoomValue.Size = new System.Drawing.Size(33, 17);
+            this.lblZoomValue.Size = new System.Drawing.Size(48, 23);
             this.lblZoomValue.TabIndex = 7;
             this.lblZoomValue.Text = "90%";
             // 
             // btnChooseCss
             // 
             this.btnChooseCss.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnChooseCss.Location = new System.Drawing.Point(562, 117);
+            this.btnChooseCss.Location = new System.Drawing.Point(616, 127);
             this.btnChooseCss.Name = "btnChooseCss";
-            this.btnChooseCss.Size = new System.Drawing.Size(39, 25);
+            this.btnChooseCss.Size = new System.Drawing.Size(42, 31);
             this.btnChooseCss.TabIndex = 3;
             this.btnChooseCss.Text = "...";
             this.btnChooseCss.UseVisualStyleBackColor = true;
@@ -190,9 +191,9 @@ namespace YesMarkdown.Forms
             // btnDefaultCss
             // 
             this.btnDefaultCss.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnDefaultCss.Location = new System.Drawing.Point(607, 117);
+            this.btnDefaultCss.Location = new System.Drawing.Point(664, 127);
             this.btnDefaultCss.Name = "btnDefaultCss";
-            this.btnDefaultCss.Size = new System.Drawing.Size(73, 26);
+            this.btnDefaultCss.Size = new System.Drawing.Size(80, 31);
             this.btnDefaultCss.TabIndex = 4;
             this.btnDefaultCss.Text = "Default";
             this.btnDefaultCss.UseVisualStyleBackColor = true;
@@ -201,9 +202,9 @@ namespace YesMarkdown.Forms
             // btnResetHtml
             // 
             this.btnResetHtml.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnResetHtml.Location = new System.Drawing.Point(607, 294);
+            this.btnResetHtml.Location = new System.Drawing.Point(664, 304);
             this.btnResetHtml.Name = "btnResetHtml";
-            this.btnResetHtml.Size = new System.Drawing.Size(73, 28);
+            this.btnResetHtml.Size = new System.Drawing.Size(80, 31);
             this.btnResetHtml.TabIndex = 11;
             this.btnResetHtml.Text = "Default";
             this.btnResetHtml.UseVisualStyleBackColor = true;
@@ -212,9 +213,9 @@ namespace YesMarkdown.Forms
             // btnChooseHtml
             // 
             this.btnChooseHtml.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnChooseHtml.Location = new System.Drawing.Point(562, 294);
+            this.btnChooseHtml.Location = new System.Drawing.Point(616, 304);
             this.btnChooseHtml.Name = "btnChooseHtml";
-            this.btnChooseHtml.Size = new System.Drawing.Size(39, 27);
+            this.btnChooseHtml.Size = new System.Drawing.Size(42, 31);
             this.btnChooseHtml.TabIndex = 10;
             this.btnChooseHtml.Text = "...";
             this.btnChooseHtml.UseVisualStyleBackColor = true;
@@ -224,9 +225,9 @@ namespace YesMarkdown.Forms
             // 
             this.tbHtmlFile.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.tbHtmlFile.Location = new System.Drawing.Point(170, 296);
+            this.tbHtmlFile.Location = new System.Drawing.Point(216, 305);
             this.tbHtmlFile.Name = "tbHtmlFile";
-            this.tbHtmlFile.Size = new System.Drawing.Size(386, 25);
+            this.tbHtmlFile.Size = new System.Drawing.Size(392, 30);
             this.tbHtmlFile.TabIndex = 9;
             this.tbHtmlFile.TextChanged += new System.EventHandler(this.tbHtmlFile_TextChanged);
             this.tbHtmlFile.Leave += new System.EventHandler(this.tbHtmlFile_Leave);
@@ -234,38 +235,38 @@ namespace YesMarkdown.Forms
             // lblHtmlFile
             // 
             this.lblHtmlFile.AutoSize = true;
-            this.lblHtmlFile.Location = new System.Drawing.Point(12, 286);
+            this.lblHtmlFile.Location = new System.Drawing.Point(16, 290);
             this.lblHtmlFile.Name = "lblHtmlFile";
-            this.lblHtmlFile.Size = new System.Drawing.Size(125, 51);
+            this.lblHtmlFile.Size = new System.Drawing.Size(185, 69);
             this.lblHtmlFile.TabIndex = 10;
-            this.lblHtmlFile.Text = "Automatically Save \r\nHTML from Current \r\nPreview to this File:";
+            this.lblHtmlFile.Text = "Automatically Save HTML\r\nfrom Current Preview to\r\nthis File:";
             // 
             // statusStrip1
             // 
             this.statusStrip1.ImageScalingSize = new System.Drawing.Size(20, 20);
             this.statusStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.sblInvalidHtmlPath});
-            this.statusStrip1.Location = new System.Drawing.Point(0, 631);
+            this.statusStrip1.Location = new System.Drawing.Point(0, 666);
             this.statusStrip1.Name = "statusStrip1";
-            this.statusStrip1.Size = new System.Drawing.Size(696, 22);
+            this.statusStrip1.Size = new System.Drawing.Size(760, 24);
             this.statusStrip1.TabIndex = 16;
             this.statusStrip1.Text = "statusStrip1";
             // 
             // sblInvalidHtmlPath
             // 
             this.sblInvalidHtmlPath.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
-            this.sblInvalidHtmlPath.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.sblInvalidHtmlPath.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.sblInvalidHtmlPath.ForeColor = System.Drawing.Color.Red;
             this.sblInvalidHtmlPath.Name = "sblInvalidHtmlPath";
-            this.sblInvalidHtmlPath.Size = new System.Drawing.Size(681, 16);
+            this.sblInvalidHtmlPath.Size = new System.Drawing.Size(745, 19);
             this.sblInvalidHtmlPath.Spring = true;
             // 
             // btnDefaultDarkmodeCss
             // 
             this.btnDefaultDarkmodeCss.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnDefaultDarkmodeCss.Location = new System.Drawing.Point(607, 165);
+            this.btnDefaultDarkmodeCss.Location = new System.Drawing.Point(664, 177);
             this.btnDefaultDarkmodeCss.Name = "btnDefaultDarkmodeCss";
-            this.btnDefaultDarkmodeCss.Size = new System.Drawing.Size(73, 26);
+            this.btnDefaultDarkmodeCss.Size = new System.Drawing.Size(80, 31);
             this.btnDefaultDarkmodeCss.TabIndex = 7;
             this.btnDefaultDarkmodeCss.Text = "Default";
             this.btnDefaultDarkmodeCss.UseVisualStyleBackColor = true;
@@ -274,9 +275,9 @@ namespace YesMarkdown.Forms
             // btnChooseDarkmodeCss
             // 
             this.btnChooseDarkmodeCss.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnChooseDarkmodeCss.Location = new System.Drawing.Point(562, 165);
+            this.btnChooseDarkmodeCss.Location = new System.Drawing.Point(616, 177);
             this.btnChooseDarkmodeCss.Name = "btnChooseDarkmodeCss";
-            this.btnChooseDarkmodeCss.Size = new System.Drawing.Size(39, 25);
+            this.btnChooseDarkmodeCss.Size = new System.Drawing.Size(42, 31);
             this.btnChooseDarkmodeCss.TabIndex = 6;
             this.btnChooseDarkmodeCss.Text = "...";
             this.btnChooseDarkmodeCss.UseVisualStyleBackColor = true;
@@ -286,26 +287,26 @@ namespace YesMarkdown.Forms
             // 
             this.tbDarkmodeCssFile.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.tbDarkmodeCssFile.Location = new System.Drawing.Point(170, 167);
+            this.tbDarkmodeCssFile.Location = new System.Drawing.Point(216, 178);
             this.tbDarkmodeCssFile.Name = "tbDarkmodeCssFile";
-            this.tbDarkmodeCssFile.Size = new System.Drawing.Size(386, 25);
+            this.tbDarkmodeCssFile.Size = new System.Drawing.Size(392, 30);
             this.tbDarkmodeCssFile.TabIndex = 5;
             this.tbDarkmodeCssFile.TextChanged += new System.EventHandler(this.tbDarkmodeCssFile_TextChanged);
             // 
             // label4
             // 
             this.label4.AutoSize = true;
-            this.label4.Location = new System.Drawing.Point(12, 170);
+            this.label4.Location = new System.Drawing.Point(16, 182);
             this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(121, 17);
+            this.label4.Size = new System.Drawing.Size(156, 23);
             this.label4.TabIndex = 17;
             this.label4.Text = "Darkmode CSS File:";
             // 
             // label5
             // 
-            this.label5.Location = new System.Drawing.Point(12, 397);
+            this.label5.Location = new System.Drawing.Point(16, 408);
             this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(127, 39);
+            this.label5.Size = new System.Drawing.Size(192, 46);
             this.label5.TabIndex = 21;
             this.label5.Text = "Supported File Extensions:";
             // 
@@ -313,18 +314,18 @@ namespace YesMarkdown.Forms
             // 
             this.tbFileExt.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.tbFileExt.Location = new System.Drawing.Point(170, 397);
+            this.tbFileExt.Location = new System.Drawing.Point(216, 406);
             this.tbFileExt.Name = "tbFileExt";
-            this.tbFileExt.Size = new System.Drawing.Size(386, 25);
+            this.tbFileExt.Size = new System.Drawing.Size(442, 30);
             this.tbFileExt.TabIndex = 15;
             this.tbFileExt.TextChanged += new System.EventHandler(this.tbFileExt_TextChanged);
             // 
             // btnDefaultFileExt
             // 
             this.btnDefaultFileExt.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnDefaultFileExt.Location = new System.Drawing.Point(607, 397);
+            this.btnDefaultFileExt.Location = new System.Drawing.Point(664, 405);
             this.btnDefaultFileExt.Name = "btnDefaultFileExt";
-            this.btnDefaultFileExt.Size = new System.Drawing.Size(73, 28);
+            this.btnDefaultFileExt.Size = new System.Drawing.Size(80, 31);
             this.btnDefaultFileExt.TabIndex = 16;
             this.btnDefaultFileExt.Text = "Default";
             this.btnDefaultFileExt.UseVisualStyleBackColor = true;
@@ -333,9 +334,9 @@ namespace YesMarkdown.Forms
             // cbAutoShowPanel
             // 
             this.cbAutoShowPanel.AutoSize = true;
-            this.cbAutoShowPanel.Location = new System.Drawing.Point(170, 473);
+            this.cbAutoShowPanel.Location = new System.Drawing.Point(216, 486);
             this.cbAutoShowPanel.Name = "cbAutoShowPanel";
-            this.cbAutoShowPanel.Size = new System.Drawing.Size(290, 21);
+            this.cbAutoShowPanel.Size = new System.Drawing.Size(340, 27);
             this.cbAutoShowPanel.TabIndex = 17;
             this.cbAutoShowPanel.Text = "Automatically show panel for supported files";
             this.cbAutoShowPanel.UseVisualStyleBackColor = true;
@@ -344,9 +345,9 @@ namespace YesMarkdown.Forms
             // label6
             // 
             this.label6.AutoSize = true;
-            this.label6.Location = new System.Drawing.Point(12, 80);
+            this.label6.Location = new System.Drawing.Point(16, 84);
             this.label6.Name = "label6";
-            this.label6.Size = new System.Drawing.Size(152, 17);
+            this.label6.Size = new System.Drawing.Size(192, 23);
             this.label6.TabIndex = 26;
             this.label6.Text = "HTML Rendering Engine:";
             // 
@@ -359,18 +360,18 @@ namespace YesMarkdown.Forms
             this.comboRenderingEngine.Items.AddRange(new object[] {
             "Edge (WebView 2)",
             "Internet Explorer 11 (WebView 1)"});
-            this.comboRenderingEngine.Location = new System.Drawing.Point(170, 80);
+            this.comboRenderingEngine.Location = new System.Drawing.Point(216, 80);
             this.comboRenderingEngine.Name = "comboRenderingEngine";
-            this.comboRenderingEngine.Size = new System.Drawing.Size(511, 25);
+            this.comboRenderingEngine.Size = new System.Drawing.Size(528, 31);
             this.comboRenderingEngine.TabIndex = 1;
             this.comboRenderingEngine.SelectedIndexChanged += new System.EventHandler(this.comboRenderingEngine_SelectedIndexChanged);
             // 
             // cbShowToolbar
             // 
             this.cbShowToolbar.AutoSize = true;
-            this.cbShowToolbar.Location = new System.Drawing.Point(170, 500);
+            this.cbShowToolbar.Location = new System.Drawing.Point(216, 517);
             this.cbShowToolbar.Name = "cbShowToolbar";
-            this.cbShowToolbar.Size = new System.Drawing.Size(223, 21);
+            this.cbShowToolbar.Size = new System.Drawing.Size(270, 27);
             this.cbShowToolbar.TabIndex = 18;
             this.cbShowToolbar.Text = "Show Toolbar in Preview Window";
             this.cbShowToolbar.UseVisualStyleBackColor = true;
@@ -379,9 +380,9 @@ namespace YesMarkdown.Forms
             // cbShowStatusbar
             // 
             this.cbShowStatusbar.AutoSize = true;
-            this.cbShowStatusbar.Location = new System.Drawing.Point(170, 529);
+            this.cbShowStatusbar.Location = new System.Drawing.Point(216, 548);
             this.cbShowStatusbar.Name = "cbShowStatusbar";
-            this.cbShowStatusbar.Size = new System.Drawing.Size(321, 21);
+            this.cbShowStatusbar.Size = new System.Drawing.Size(390, 27);
             this.cbShowStatusbar.TabIndex = 19;
             this.cbShowStatusbar.Text = "Show Statusbar in Preview Window (Preview Links)";
             this.cbShowStatusbar.UseVisualStyleBackColor = true;
@@ -390,9 +391,9 @@ namespace YesMarkdown.Forms
             // cbAllowAllExtensions
             // 
             this.cbAllowAllExtensions.AutoSize = true;
-            this.cbAllowAllExtensions.Location = new System.Drawing.Point(170, 357);
+            this.cbAllowAllExtensions.Location = new System.Drawing.Point(216, 372);
             this.cbAllowAllExtensions.Name = "cbAllowAllExtensions";
-            this.cbAllowAllExtensions.Size = new System.Drawing.Size(164, 21);
+            this.cbAllowAllExtensions.Size = new System.Drawing.Size(200, 27);
             this.cbAllowAllExtensions.TabIndex = 14;
             this.cbAllowAllExtensions.Text = "Allow all file extensions";
             this.cbAllowAllExtensions.UseVisualStyleBackColor = true;
@@ -401,9 +402,9 @@ namespace YesMarkdown.Forms
             // cbFilesWithNoExt
             // 
             this.cbFilesWithNoExt.AutoSize = true;
-            this.cbFilesWithNoExt.Location = new System.Drawing.Point(170, 425);
+            this.cbFilesWithNoExt.Location = new System.Drawing.Point(216, 444);
             this.cbFilesWithNoExt.Name = "cbFilesWithNoExt";
-            this.cbFilesWithNoExt.Size = new System.Drawing.Size(271, 21);
+            this.cbFilesWithNoExt.Size = new System.Drawing.Size(330, 27);
             this.cbFilesWithNoExt.TabIndex = 27;
             this.cbFilesWithNoExt.Text = "Enable preview for files without extension";
             this.cbFilesWithNoExt.UseVisualStyleBackColor = true;
@@ -412,9 +413,9 @@ namespace YesMarkdown.Forms
             // cbEnableThreeStateToggle
             // 
             this.cbEnableThreeStateToggle.AutoSize = true;
-            this.cbEnableThreeStateToggle.Location = new System.Drawing.Point(170, 556);
+            this.cbEnableThreeStateToggle.Location = new System.Drawing.Point(216, 579);
             this.cbEnableThreeStateToggle.Name = "cbEnableThreeStateToggle";
-            this.cbEnableThreeStateToggle.Size = new System.Drawing.Size(317, 21);
+            this.cbEnableThreeStateToggle.Size = new System.Drawing.Size(420, 27);
             this.cbEnableThreeStateToggle.TabIndex = 28;
             this.cbEnableThreeStateToggle.Text = "Enable three-state toggle (docked → fullscreen → hidden)";
             this.cbEnableThreeStateToggle.UseVisualStyleBackColor = true;
@@ -422,10 +423,10 @@ namespace YesMarkdown.Forms
             // 
             // SettingsForm
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 17F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 19F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.CancelButton = this.btnCancel;
-            this.ClientSize = new System.Drawing.Size(696, 653);
+            this.ClientSize = new System.Drawing.Size(760, 690);
             this.Controls.Add(this.cbFilesWithNoExt);
             this.Controls.Add(this.cbEnableThreeStateToggle);
             this.Controls.Add(this.cbAllowAllExtensions);
@@ -456,12 +457,12 @@ namespace YesMarkdown.Forms
             this.Controls.Add(this.btnCancel);
             this.Controls.Add(this.btnSave);
             this.Controls.Add(this.panel1);
-            this.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MaximizeBox = false;
             this.Name = "SettingsForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Settings";
+            this.Text = "YesMarkdown Settings";
             this.panel1.ResumeLayout(false);
             this.panel1.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();

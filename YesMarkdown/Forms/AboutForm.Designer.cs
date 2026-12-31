@@ -35,6 +35,8 @@ namespace YesMarkdown.Forms
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
             this.tbAbout = new System.Windows.Forms.TextBox();
             this.btnOk = new System.Windows.Forms.Button();
+            this.linkRepo = new System.Windows.Forms.LinkLabel();
+            this.linkIssues = new System.Windows.Forms.LinkLabel();
             this.panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.SuspendLayout();
@@ -86,6 +88,32 @@ namespace YesMarkdown.Forms
             this.tbAbout.Size = new System.Drawing.Size(597, 369);
             this.tbAbout.TabIndex = 2;
             // 
+            // linkRepo
+            // 
+            this.linkRepo.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.linkRepo.AutoSize = true;
+            this.linkRepo.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.linkRepo.Location = new System.Drawing.Point(12, 462);
+            this.linkRepo.Name = "linkRepo";
+            this.linkRepo.Size = new System.Drawing.Size(140, 23);
+            this.linkRepo.TabIndex = 4;
+            this.linkRepo.TabStop = true;
+            this.linkRepo.Text = "GitHub Repository";
+            this.linkRepo.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkRepo_LinkClicked);
+            // 
+            // linkIssues
+            // 
+            this.linkIssues.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.linkIssues.AutoSize = true;
+            this.linkIssues.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.linkIssues.Location = new System.Drawing.Point(180, 462);
+            this.linkIssues.Name = "linkIssues";
+            this.linkIssues.Size = new System.Drawing.Size(170, 23);
+            this.linkIssues.TabIndex = 5;
+            this.linkIssues.TabStop = true;
+            this.linkIssues.Text = "Report Issue / Feedback";
+            this.linkIssues.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkIssues_LinkClicked);
+            // 
             // btnOk
             // 
             this.btnOk.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
@@ -104,6 +132,8 @@ namespace YesMarkdown.Forms
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(621, 503);
+            this.Controls.Add(this.linkIssues);
+            this.Controls.Add(this.linkRepo);
             this.Controls.Add(this.btnOk);
             this.Controls.Add(this.tbAbout);
             this.Controls.Add(this.panel1);
@@ -127,5 +157,7 @@ namespace YesMarkdown.Forms
         private System.Windows.Forms.PictureBox pictureBox1;
         private System.Windows.Forms.TextBox tbAbout;
         private System.Windows.Forms.Button btnOk;
+        private System.Windows.Forms.LinkLabel linkRepo;
+        private System.Windows.Forms.LinkLabel linkIssues;
     }
 }

@@ -71,6 +71,12 @@ $$
 
 ```mermaid
 flowchart TD
+    C["客户端 / 本地透明加密代理"] -->|"1. 拉取硬件远程证明报告"| E["硬件安全飞地 Enclave (TDX/SEV + NVIDIA CC)"]
+    E -->|"2. 返回加密密钥与证明签名"| C
+```
+
+```mermaid
+flowchart TD
     A([开始编写 Markdown]) --> B[在 Notepad++ 打开文件]
     B --> C{是否是 .md 后缀?}
     C -->|是| D[直接预览]

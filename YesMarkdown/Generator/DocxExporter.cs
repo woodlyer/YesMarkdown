@@ -38,7 +38,7 @@ namespace YesMarkdown.Generator
         private class ExportContext
         {
             public List<ImageEntry> Images = new List<ImageEntry>();
-            public int NextRelId = 1;
+            public int NextRelId = 2;
             public int NextDocPrId = 1;
             public Func<string, string> ResolveVirtualSrc;
         }
@@ -94,6 +94,7 @@ namespace YesMarkdown.Generator
                 WriteEntry(zip, "[Content_Types].xml", BuildContentTypesXml());
                 WriteEntry(zip, "_rels/.rels", BuildRootRelsXml());
                 WriteEntry(zip, "word/styles.xml", BuildStylesXml());
+                WriteEntry(zip, "word/settings.xml", BuildSettingsXml());
                 WriteEntry(zip, "word/_rels/document.xml.rels", BuildDocumentRelsXml(ctx));
                 WriteEntry(zip, "word/document.xml", wDoc.ToString(SaveOptions.DisableFormatting));
 
@@ -737,6 +738,7 @@ namespace YesMarkdown.Generator
   <Default Extension=""png"" ContentType=""image/png"" />
   <Override PartName=""/word/document.xml"" ContentType=""application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"" />
   <Override PartName=""/word/styles.xml"" ContentType=""application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"" />
+  <Override PartName=""/word/settings.xml"" ContentType=""application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"" />
 </Types>";
         }
 
@@ -754,12 +756,27 @@ namespace YesMarkdown.Generator
             sb.AppendLine(@"<?xml version=""1.0"" encoding=""UTF-8"" standalone=""yes""?>");
             sb.AppendLine(@"<Relationships xmlns=""http://schemas.openxmlformats.org/package/2006/relationships"">");
             sb.AppendLine(@"  <Relationship Id=""rId1"" Type=""http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles"" Target=""styles.xml"" />");
+            sb.AppendLine(@"  <Relationship Id=""rId2"" Type=""http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings"" Target=""settings.xml"" />");
             foreach (var img in ctx.Images)
             {
                 sb.AppendLine($@"  <Relationship Id=""{img.RelId}"" Type=""http://schemas.openxmlformats.org/officeDocument/2006/relationships/image"" Target=""media/{img.FileName}"" />");
             }
             sb.AppendLine("</Relationships>");
             return sb.ToString();
+        }
+
+        private static string BuildSettingsXml()
+        {
+            // compatibilityMode=15 prevents Microsoft Word from opening the document in Compatibility Mode
+            return @"<?xml version=""1.0"" encoding=""UTF-8"" standalone=""yes""?>
+<w:settings xmlns:w=""http://schemas.openxmlformats.org/wordprocessingml/2006/main"">
+  <w:compat>
+    <w:compatSetting w:name=""compatibilityMode"" w:uri=""http://schemas.microsoft.com/office/word"" w:val=""15"" />
+    <w:compatSetting w:name=""overrideTableStyleFontSizeAndJustification"" w:uri=""http://schemas.microsoft.com/office/word"" w:val=""1"" />
+    <w:compatSetting w:name=""enableOpenTypeFeatures"" w:uri=""http://schemas.microsoft.com/office/word"" w:val=""1"" />
+    <w:compatSetting w:name=""doNotFlipMirrorIndents"" w:uri=""http://schemas.microsoft.com/office/word"" w:val=""1"" />
+  </w:compat>
+</w:settings>";
         }
 
         private static string BuildStylesXml()

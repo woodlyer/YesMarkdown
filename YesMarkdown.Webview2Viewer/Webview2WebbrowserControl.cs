@@ -57,6 +57,7 @@ namespace Webview2Viewer
         public Action<string, string> CopyRichAction { get; set; }
         public Action<string> CopyImageBase64Action { get; set; }
         public Action<string> CopyImageSourceAction { get; set; }
+        public Action<string, bool> SaveImageAction { get; set; }
         public Action<string> ExportDocxXmlAction { get; set; }
 
         private string currentBody;
@@ -170,6 +171,12 @@ namespace Webview2Viewer
                                         ke.Handled = true;
                                         ke.SuppressKeyPress = true;
                                         CopySelection();
+                                    }
+                                    else if (ke.Control && !ke.Alt && ke.KeyCode == Keys.A)
+                                    {
+                                        ke.Handled = true;
+                                        ke.SuppressKeyPress = true;
+                                        SelectAllContent();
                                     }
                                 };
                                 webView.ZoomFactor = ConvertToZoomFactor(zoomLevel);
@@ -479,6 +486,18 @@ namespace Webview2Viewer
                     openLocalFileInNppAction(localPath);
                 }
             }
+            else if ((navUri.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                      navUri.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) &&
+                     !navUri.StartsWith("https://" + ASSETS_HOST_NAME, StringComparison.OrdinalIgnoreCase))
+            {
+                // Open external web links in the user's default browser instead of navigating the preview panel away
+                e.Cancel = true;
+                try
+                {
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(navUri) { UseShellExecute = true });
+                }
+                catch { }
+            }
             else if (!navUri.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
             {
                 forceFullReload = true;
@@ -594,6 +613,39 @@ namespace Webview2Viewer
                 return;
             }
 
+            if (message.StartsWith("saveImageData;", StringComparison.Ordinal))
+            {
+                try
+                {
+                    var dataUrl = message.Substring("saveImageData;".Length);
+                    if (!string.IsNullOrEmpty(dataUrl))
+                    {
+                        SaveImageAction?.Invoke(dataUrl, true);
+                    }
+                }
+                catch
+                {
+                }
+                return;
+            }
+
+            if (message.StartsWith("saveImageSrc;", StringComparison.Ordinal))
+            {
+                try
+                {
+                    var src = message.Substring("saveImageSrc;".Length);
+                    if (!string.IsNullOrEmpty(src))
+                    {
+                        src = ResolveVirtualUrlToLocalPath(src);
+                        SaveImageAction?.Invoke(src, false);
+                    }
+                }
+                catch
+                {
+                }
+                return;
+            }
+
             if (message.StartsWith("copyImageSrc;", StringComparison.Ordinal))
             {
                 try
@@ -692,6 +744,15 @@ namespace Webview2Viewer
             ExecuteWebviewAction(new Action(async () =>
             {
                 await webView.ExecuteScriptAsync("if(typeof window.nppCopySelection==='function'){window.nppCopySelection();}");
+            }));
+        }
+
+        public void SelectAllContent()
+        {
+            if (!IsInitialized()) return;
+            ExecuteWebviewAction(new Action(async () =>
+            {
+                await webView.ExecuteScriptAsync("if(typeof window.nppSelectAllContent==='function'){window.nppSelectAllContent();}");
             }));
         }
 

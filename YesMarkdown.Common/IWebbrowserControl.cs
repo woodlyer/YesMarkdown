@@ -28,6 +28,7 @@ namespace PanelCommon
         Action<string, string> CopyRichAction { get; set; }
         Action<string> CopyImageBase64Action { get; set; }
         Action<string> CopyImageSourceAction { get; set; }
+        Action<string, bool> SaveImageAction { get; set; }
         Action<string> ExportDocxXmlAction { get; set; }
 
         void Dispose();
@@ -39,6 +40,8 @@ namespace PanelCommon
         void ExportToPdf(string filePath);
 
         void CopySelection();
+
+        void SelectAllContent();
 
         void RequestDocxSnapshot(bool formulasAsImages = false);
 

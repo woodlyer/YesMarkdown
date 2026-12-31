@@ -70,49 +70,10 @@ namespace Markdig.SyntaxHighlighting
                 return;
             }
 
-            if (_underlyingRenderer != null
-                && ((_underlyingRenderer.BlockMapping != null && _underlyingRenderer.BlockMapping.ContainsKey(languageMoniker))
-                    || (_underlyingRenderer.BlocksAsDiv != null && _underlyingRenderer.BlocksAsDiv.Contains(languageMoniker))))
-            {
-                _underlyingRenderer.Write(renderer, obj);
-                return;
-            }
-
-            string firstLine;
-            var code = GetCode(obj, out firstLine);
-
-            var languageTypeAdapter = new LanguageTypeAdapter();
-            var language = languageTypeAdapter.Parse(languageMoniker, firstLine);
-            if (language?.Id == null)
-            {
-                // Fall back to standard Markdig <pre><code> renderer so unrecognized languages are properly HTML-escaped
-                _underlyingRenderer.Write(renderer, obj);
-                return;
-            }
-
-            string markup;
-            try
-            {
-                markup = ApplySyntaxHighlighting(language, code);
-            }
-            catch
-            {
-                _underlyingRenderer.Write(renderer, obj);
-                return;
-            }
-
-            attributes.AddClass($"lang-{languageMoniker}");
-            attributes.Classes.Remove($"language-{languageMoniker}");
-
-            attributes.AddClass("editor-colors");
-
-            renderer
-                .Write("<div")
-                .WriteAttributes(attributes)
-                .Write(">");
-
-            renderer.WriteLine(markup);
-            renderer.WriteLine("</div>");
+            // Delegate all other fenced code blocks to Markdig's standard <pre><code class="language-..."> renderer
+            // so bundled highlight.js (190+ languages, GitHub Light/Dark themes) handles syntax highlighting cleanly
+            // and copied code retains semantic <pre><code> structure for rich editors (Zhihu, Word, Feishu, etc.).
+            _underlyingRenderer.Write(renderer, obj);
         }
 
         private string ApplySyntaxHighlighting(ILanguage language, string code)
