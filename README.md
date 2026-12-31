@@ -2,6 +2,8 @@
 
 A modern, offline-first Markdown preview and export plugin for **Notepad++** powered by **Edge WebView2**, **Markdig**, **KaTeX**, and **Mermaid**.
 
+![YesMarkdown preview panel inside Notepad++ showing the export toolbar (HTML, Word, PDF, Copy), outline toggle, and rendered Markdown](YesMarkdown.png)
+
 ## Key Features
 
 - **Preview Any File Immediately**: Supports unsaved tabs (`new 1`), extensionless files, and all file extensions out of the box (optional extension filter in Settings).
